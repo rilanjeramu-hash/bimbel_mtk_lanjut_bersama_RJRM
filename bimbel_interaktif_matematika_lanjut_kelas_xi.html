@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bimbel Matematika Lanjut Kelas XI SMA</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- KaTeX untuk Notasi Matematika -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.35rem 0;
+        }
+        /* Animasi Halus */
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Flashcard 3D Flip */
+        .perspective {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Tutor Status -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-extrabold text-xl shadow-md">
+                    π
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Tutor Privat Matematika Lanjut</h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
+                            ● Kelas XI SMA
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500">Bimbingan Terpandu 32 Indikator Kisi-Kisi UAS Ganjil</p>
+                </div>
+            </div>
+
+            <!-- Menu Mode & Progress Ringkas -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="switchMainView('study')" id="nav-study-btn" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition">
+                    📚 Ruang Belajar
+                </button>
+                <button onclick="switchMainView('lab')" id="nav-lab-btn" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                    🔬 Lab Visual
+                </button>
+                <button onclick="switchMainView('flashcards')" id="nav-flashcards-btn" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                    ⚡ Flashcards
+                </button>
+                <button onclick="switchMainView('errorlog')" id="nav-errorlog-btn" class="relative px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                    📝 Error Log
+                    <span id="error-badge" class="hidden ml-1 px-1.5 py-0.2 bg-rose-500 text-white text-[10px] font-bold rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Progress Bar Keseluruhan -->
+        <div class="bg-slate-50 border-t border-slate-100 px-4 py-2">
+            <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+                <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                    <span>Progres Penguasaan Kisi-Kisi:</span>
+                    <span id="overall-progress-text" class="text-indigo-600 font-bold">0% (0/6 Tahap)</span>
+                </div>
+                <div class="flex-grow max-w-md bg-slate-200 rounded-full h-2 overflow-hidden">
+                    <div id="overall-progress-bar" class="bg-gradient-to-r from-indigo-600 to-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <label class="flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer select-none">
+                    <input type="checkbox" id="free-mode-toggle" onchange="toggleFreeMode()" class="rounded text-indigo-600 focus:ring-indigo-500">
+                    <span>Mode Bebas Lompat Tahap</span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6">
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: RUANG BELAJAR TERPANDU (6 TAHAP)                   -->
+        <!-- ========================================================= -->
+        <div id="view-study" class="grid grid-cols-1 lg:grid-cols-12 gap-6 fade-in">
+            
+            <!-- Sidebar Roadmap 6 Tahap (4 Kolom) -->
+            <aside class="lg:col-span-4 space-y-4">
+                <!-- Pesan Tutor Privat -->
+                <div class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl p-5 text-white shadow-md">
+                    <div class="flex items-center gap-2.5 mb-2">
+                        <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-sm font-bold">👨‍🏫</div>
+                        <div>
+                            <h2 class="font-bold text-sm">Catatan Mentor Privatmu</h2>
+                            <p class="text-[11px] text-indigo-200">Metode Feynman & Active Recall</p>
+                        </div>
+                    </div>
+                    <p id="tutor-greeting" class="text-xs sm:text-sm text-indigo-50 leading-relaxed">
+                        "Halo! Kita akan pelajari seluruh kisi-kisi secara bertahap dari dasar. Selesaikan latihan mandiri di setiap tahap untuk membuka tahap berikutnya!"
+                    </p>
+                </div>
+
+                <!-- Daftar Roadmap 6 Tahap -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <h3 class="font-bold text-slate-800 text-sm mb-3 px-1">🗺️ Roadmap Belajar (32 Kisi-Kisi)</h3>
+                    <div id="roadmap-list" class="space-y-2.5">
+                        <!-- Item roadmap di-render via JS -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Area Utama Materi & Latihan (8 Kolom) -->
+            <section class="lg:col-span-8 space-y-5">
+                
+                <!-- Header Tahap Aktif -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span id="stage-badge" class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">
+                            Tahap 1 dari 6
+                        </span>
+                        <span id="stage-kisi-badge" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                            Kisi-kisi No. 1 – 5
+                        </span>
+                    </div>
+                    <h2 id="stage-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">Konsep Dasar, Ordo, & Transpose Matriks</h2>
+                    <p id="stage-goal" class="text-xs sm:text-sm text-slate-600 mt-1">
+                        Tujuan: Memahami ukuran matriks (ordo), cara membaca posisi elemen baris & kolom, serta menyusun transpose matriks.
+                    </p>
+
+                    <!-- Sub-Navigasi 4 Pilar Pembelajaran per Tahap -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5 pt-4 border-t border-slate-100">
+                        <button onclick="switchStageTab('concept')" id="tab-concept" class="py-2 px-3 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition text-center">
+                            1. Konsep (Feynman)
+                        </button>
+                        <button onclick="switchStageTab('formulas')" id="tab-formulas" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center">
+                            2. Rumus & Anti-Salah
+                        </button>
+                        <button onclick="switchStageTab('example')" id="tab-example" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center">
+                            3. Contoh Bertahap
+                        </button>
+                        <button onclick="switchStageTab('practice')" id="tab-practice" class="py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition text-center">
+                            4. Latihan Mandiri ✍️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Konten Dinamis Berdasarkan Tab Aktif -->
+                <div id="stage-content-area" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm fade-in">
+                    <!-- Konten dimuat via JS -->
+                </div>
+
+            </section>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: LAB VISUAL INTERAKTIF                             -->
+        <!-- ========================================================= -->
+        <div id="view-lab" class="hidden space-y-6 fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-1">🔬 Laboratorium Visual Matematika Lanjut</h2>
+                <p class="text-sm text-slate-600 mb-6">Eksplorasi konsep perkalian matriks dan transformasi titik pada koordinat Kartesius secara langsung!</p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    <!-- LAB 1: Visualisator Perkalian Matriks BA-KO -->
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-bold text-slate-800 text-base">1. Kalkulator & Visualisator Perkalian Matriks (BA-KO)</h3>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700">Ordo 2×2</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mb-4">Ubah angka pada matriks $A$ dan $B$, lalu klik sel hasil di matriks $C$ untuk melihat rincian perkalian **Baris $\times$ Kolom**-nya!</p>
+
+                        <div class="flex flex-wrap items-center justify-center gap-3 my-4">
+                            <!-- Matriks A -->
+                            <div class="bg-white p-3 rounded-xl border border-slate-300 shadow-sm">
+                                <div class="text-center text-xs font-bold text-indigo-600 mb-1.5">Matriks A</div>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <input type="number" id="mA00" value="2" oninput="calcMatrixLab()" class="w-12 h-10 text-center font-bold border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                                    <input type="number" id="mA01" value="1" oninput="calcMatrixLab()" class="w-12 h-10 text-center font-bold border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                                    <input type="number" id="mA10" value="3" oninput="calcMatrixLab()" class="w-12 h-10 text-center font-bold border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                                    <input type="number" id="mA11" value="0" oninput="calcMatrixLab()" class="w-12 h-10 text-center font-bold border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                            </div>
+
+                            <span class="font-extrabold text-slate-400 text-lg">×</span>
+
+                            <!-- Matriks B -->
+                            <div class="bg-white p-3 rounded-xl border border-slate-300 shadow-sm">
+                                <div class="text-center text-xs font-bold text-emerald-600 mb-1.5">Matriks B</div>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <input type="number" id="mB00" value="4" oninput="calcMatrixLab()" class="w-12 h-10 text-center font-bold border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+                                    <input type="number" id="mB01" value="-1" oninput="calcMatrixLab()" class="w-12 h-10 text-center font-bold border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+                                    <input type="number" id="mB10" value="2" oninput="calcMatrixLab()" class="w-12 h-10 text-center font-bold border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+                                    <input type="number" id="mB11" value="5" oninput="calcMatrixLab()" class="w-12 h-10 text-center font-bold border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                            </div>
+
+                            <span class="font-extrabold text-slate-400 text-lg">=</span>
+
+                            <!-- Hasil A x B -->
+                            <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-200 shadow-sm">
+                                <div class="text-center text-xs font-bold text-slate-700 mb-1.5">Hasil (Klik Sel)</div>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <button onclick="explainMatrixCell(0,0)" id="mC00" class="w-12 h-10 bg-white hover:bg-indigo-600 hover:text-white font-extrabold text-indigo-700 border border-indigo-300 rounded-lg transition">10</button>
+                                    <button onclick="explainMatrixCell(0,1)" id="mC01" class="w-12 h-10 bg-white hover:bg-indigo-600 hover:text-white font-extrabold text-indigo-700 border border-indigo-300 rounded-lg transition">3</button>
+                                    <button onclick="explainMatrixCell(1,0)" id="mC10" class="w-12 h-10 bg-white hover:bg-indigo-600 hover:text-white font-extrabold text-indigo-700 border border-indigo-300 rounded-lg transition">12</button>
+                                    <button onclick="explainMatrixCell(1,1)" id="mC11" class="w-12 h-10 bg-white hover:bg-indigo-600 hover:text-white font-extrabold text-indigo-700 border border-indigo-300 rounded-lg transition">-3</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kotak Penjelasan Langkah BA-KO -->
+                        <div id="matrix-lab-explanation" class="bg-white p-3.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700">
+                            Klik salah satu angka pada kotak <strong>Hasil</strong> di atas untuk melihat rincian perhitungan baris dan kolomnya!
+                        </div>
+                    </div>
+
+                    <!-- LAB 2: Visualisator Transformasi Geometri (Canvas Kartesius) -->
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-bold text-slate-800 text-base">2. Simulasi Koordinat Translasi & Refleksi</h3>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700">Kartesius</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Titik Awal A(x, y)</label>
+                                <div class="flex gap-1.5">
+                                    <input type="number" id="geo-x" value="2" min="-8" max="8" oninput="drawGeoCanvas()" class="w-full px-2 py-1 text-xs font-bold border border-slate-300 rounded-lg">
+                                    <input type="number" id="geo-y" value="3" min="-8" max="8" oninput="drawGeoCanvas()" class="w-full px-2 py-1 text-xs font-bold border border-slate-300 rounded-lg">
+                                </div>
+                            </div>
+
+                            <div class="sm:col-span-2 bg-white p-2.5 rounded-xl border border-slate-200">
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Pilih Jenis Transformasi</label>
+                                <select id="geo-type" onchange="toggleGeoInputs(); drawGeoCanvas();" class="w-full px-2.5 py-1 text-xs font-bold border border-slate-300 rounded-lg bg-slate-50">
+                                    <option value="trans">Translasi T(a, b)</option>
+                                    <option value="ref-x">Refleksi terhadap Sumbu X</option>
+                                    <option value="ref-y">Refleksi terhadap Sumbu Y</option>
+                                    <option value="ref-0">Refleksi terhadap Titik Asal (0,0)</option>
+                                    <option value="ref-yx">Refleksi terhadap Garis y = x</option>
+                                    <option value="ref-y-x">Refleksi terhadap Garis y = -x</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="geo-trans-inputs" class="flex items-center gap-2 mb-3 bg-white p-2.5 rounded-xl border border-slate-200">
+                            <span class="text-xs font-bold text-slate-600">Vektor Translasi $T$:</span>
+                            <input type="number" id="geo-tx" value="3" min="-8" max="8" oninput="drawGeoCanvas()" class="w-16 px-2 py-1 text-xs font-bold border border-slate-300 rounded-lg" placeholder="a">
+                            <input type="number" id="geo-ty" value="-4" min="-8" max="8" oninput="drawGeoCanvas()" class="w-16 px-2 py-1 text-xs font-bold border border-slate-300 rounded-lg" placeholder="b">
+                        </div>
+
+                        <div class="bg-white rounded-xl border border-slate-300 p-2 flex flex-col items-center">
+                            <canvas id="geo-canvas" class="w-full max-w-[340px] h-[260px]"></canvas>
+                            <div id="geo-result-text" class="mt-2 text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg w-full text-center">
+                                Bayangan: A'(5, -1)
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: FLASHCARDS ACTIVE RECALL                          -->
+        <!-- ========================================================= -->
+        <div id="view-flashcards" class="hidden max-w-2xl mx-auto space-y-5 fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm text-center">
+                <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">⚡ Active Recall Rumus Kunci</span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">Kartu Kilat (Flashcards) Siap UAS</h2>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">Uji ingatanmu sebelum melihat jawaban. Klik kartu untuk membaliknya!</p>
+
+                <!-- Kartu Flip -->
+                <div class="my-6 perspective cursor-pointer" onclick="flipCard()">
+                    <div id="flashcard-el" class="flip-card relative w-full h-64 sm:h-72">
+                        <div class="flip-card-inner w-full h-full relative">
+                            <!-- Sisi Depan -->
+                            <div class="flip-card-front absolute inset-0 bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-2xl p-6 flex flex-col items-center justify-center shadow-lg">
+                                <span id="fc-category" class="text-[11px] uppercase tracking-wider font-bold bg-white/20 px-3 py-1 rounded-full mb-4">Matriks</span>
+                                <div id="fc-front" class="text-lg sm:text-xl font-bold leading-relaxed">
+                                    Apa syarat sebuah matriks persegi disebut Matriks Singular (tidak memiliki invers)?
+                                </div>
+                                <span class="text-xs text-indigo-200 mt-6">👆 Klik kartu untuk membalik</span>
+                            </div>
+                            <!-- Sisi Belakang -->
+                            <div class="flip-card-back absolute inset-0 bg-white border-2 border-indigo-600 text-slate-800 rounded-2xl p-6 flex flex-col items-center justify-center shadow-lg">
+                                <span class="text-[11px] uppercase tracking-wider font-bold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full mb-3">Jawaban & Konsep</span>
+                                <div id="fc-back" class="text-base sm:text-lg font-semibold leading-relaxed">
+                                    Nilai determinannya sama dengan nol: $\det(A) = 0$ atau $ad - bc = 0$.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigasi Flashcard -->
+                <div class="flex items-center justify-between gap-4">
+                    <button onclick="prevFlashcard()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition">
+                        ← Sebelumnya
+                    </button>
+                    <span id="fc-counter" class="text-xs font-bold text-slate-500">Kartu 1 / 10</span>
+                    <button onclick="nextFlashcard()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 transition">
+                        Selanjutnya →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 4: ERROR LOG (CATATAN KESALAHAN OTOMATIS)            -->
+        <!-- ========================================================= -->
+        <div id="view-errorlog" class="hidden max-w-3xl mx-auto space-y-5 fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900">📝 Catatan Kesalahan (Error Log)</h2>
+                        <p class="text-xs sm:text-sm text-slate-600">Sistem otomatis mencatat soal latihan yang sempat salah agar kamu bisa mengulanginya (Spaced Repetition).</p>
+                    </div>
+                    <button onclick="clearErrorLog()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                        Bersihkan Catatan
+                    </button>
+                </div>
+
+                <div id="error-log-container" class="space-y-3">
+                    <!-- Daftar error log dimuat via JS -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-8">
+        Bimbel Interaktif Matematika Lanjut Kelas XI SMA • Disusun Sesuai 32 Indikator Kisi-Kisi UAS Ganjil
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT DATA & LOGIKA PEMBELAJARAN INTERAKTIF          -->
+    <!-- ========================================================= -->
+    <script>
+        // Data 6 Tahap Pembelajaran Terpandu
+        const curriculumStages = [
+            {
+                id: 1,
+                title: "Konsep Dasar, Ordo, & Transpose Matriks",
+                kisi: "Kisi-kisi No. 1 – 5",
+                goal: "Memahami ukuran matriks (ordo), cara membaca posisi elemen baris & kolom, serta menyusun transpose matriks.",
+                feynman: `
+                    <p class="mb-3">Bayangkan matriks seperti <strong>rak loker sekolah</strong> atau <strong>kursi bioskop</strong> yang tersusun rapi mendatar (baris) dan menurun (kolom).</p>
+                    <ul class="list-disc list-inside space-y-2 mb-4 text-slate-700">
+                        <li><strong>Baris:</strong> Susunan angka yang mendatar (horizontal, dari kiri ke kanan).</li>
+                        <li><strong>Kolom:</strong> Susunan angka yang tegak (vertikal, dari atas ke bawah).</li>
+                        <li><strong>Ordo Matriks ($m \\times n$):</strong> Ukuran matriks yang ditulis <em>Jumlah Baris $\\times$ Jumlah Kolom</em>. Ingat, cukup ditulis bentuk perkaliannya saja, tidak perlu dihitung hasilnya!</li>
+                        <li><strong>Transpose Matriks ($A^T$):</strong> Memutar posisi rak! Baris yang tadinya mendatar diubah menjadi berdiri tegak sebagai kolom.</li>
+                    </ul>
+                `,
+                formulas: `
+                    <div class="space-y-3">
+                        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-100">
+                            <div class="font-bold text-indigo-900 text-sm mb-1">1. Notasi Elemen & Ordo</div>
+                            <p class="text-xs sm:text-sm text-indigo-800">Matriks $A_{m \\times n}$ memiliki $m$ baris dan $n$ kolom. Elemen $a_{ij}$ artinya angka yang berada pada <strong>baris ke-$i$</strong> dan <strong>kolom ke-$j$</strong>.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+                            <div class="font-bold text-emerald-900 text-sm mb-1">2. Aturan Transpose ($A^T$)</div>
+                            <p class="text-xs sm:text-sm text-emerald-800">Jika matriks $A$ berordo $m \\times n$, maka $A^T$ berordo $n \\times m$, dengan elemen baris ke-$i$ menjadi kolom ke-$i$.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+                            <div class="font-bold text-rose-900 text-sm mb-1">⚠️ Kesalahan Umum (Anti-Salah):</div>
+                            <p class="text-xs sm:text-sm text-rose-800">Sering tertukar antara baris dan kolom! Ingat singkatan <strong>BA-KO</strong>: sebut <strong>BA</strong>ris dulu (mendatar), baru <strong>KO</strong>lom (menurun).</p>
+                        </div>
+                    </div>
+                `,
+                example: {
+                    problem: `Diketahui matriks $P = \\begin{pmatrix} 4 & -2 & 7 \\\\ 1 & 5 & 0 \\end{pmatrix}$. Tentukan ordo $P$, elemen $p_{23}$, dan transpose matriks $P^T$!`,
+                    steps: [
+                        `<strong>Langkah 1 (Menentukan Ordo):</strong> Hitung baris mendatar (ada 2 baris) dan kolom menurun (ada 3 kolom). Jadi ordonya adalah $2 \\times 3$.`,
+                        `<strong>Langkah 2 (Mencari Elemen $p_{23}$):</strong> Lihat baris ke-2 yaitu $[1 \\quad 5 \\quad 0]$, lalu ambil angka kolom ke-3, yaitu <strong>$0$</strong>.`,
+                        `<strong>Langkah 3 (Menyusun Transpose $P^T$):</strong> Ubah baris 1 menjadi kolom 1, dan baris 2 menjadi kolom 2:<br>$$P^T = \\begin{pmatrix} 4 & 1 \\\\ -2 & 5 \\\\ 7 & 0 \\end{pmatrix}$$ (Ordo berubah menjadi $3 \\times 2$).`
+                    ]
+                },
+                practices: [
+                    {
+                        q: `Diketahui matriks $M = \\begin{pmatrix} 6 & -3 & 2 \\\\ 8 & 1 & 9 \\\\ 4 & 0 & -5 \\end{pmatrix}$. Berapakah nilai dari elemen $m_{31} + m_{12}$?`,
+                        hint: "m31 adalah baris ke-3 kolom ke-1 (angka 4), sedangkan m12 adalah baris ke-1 kolom ke-2 (angka -3).",
+                        answer: "1",
+                        explanation: "Elemen $m_{31} = 4$ dan $m_{12} = -3$. Maka $4 + (-3) = 1$."
+                    },
+                    {
+                        q: `Jika matriks $K$ berordo $4 \\times 2$, berapakah jumlah seluruh elemen yang ada di dalam matriks $K^T$?`,
+                        hint: "Kalikan jumlah baris dan jumlah kolomnya.",
+                        answer: "8",
+                        explanation: "Matriks $K$ berordo $4 \\times 2$ memiliki $4 \\times 2 = 8$ elemen. Proses transpose hanya menukar posisi menjadi $2 \\times 4$, banyak elemennya tetap $8$."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "Kesamaan Matriks & Matriks Simetris",
+                kisi: "Kisi-kisi No. 6 – 7, 25",
+                goal: "Menentukan nilai variabel yang belum diketahui menggunakan syarat kesamaan dua matriks dan sifat matriks simetris.",
+                feynman: `
+                    <p class="mb-3">Dua matriks dikatakan <strong>sama persis ($A = B$)</strong> seperti anak kembar identik: ukuran tubuhnya (ordo) harus sama, dan setiap bagian di posisi yang sama harus punya nilai yang sama persis.</p>
+                    <p>Sedangkan <strong>Matriks Simetris ($A = A^T$)</strong> adalah matriks persegi yang kalau dicerminkan sepanjang diagonal utamanya, susunan angkanya tidak berubah sama sekali saat di-transpose!</p>
+                `,
+                formulas: `
+                    <div class="space-y-3">
+                        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-100">
+                            <div class="font-bold text-indigo-900 text-sm mb-1">1. Syarat Kesamaan Matriks ($A = B$)</div>
+                            <p class="text-xs sm:text-sm text-indigo-800">Ordo $A$ = Ordo $B$, dan setiap elemen yang seletak bernilai sama ($a_{ij} = b_{ij}$).</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+                            <div class="font-bold text-emerald-900 text-sm mb-1">2. Syarat Matriks Simetris</div>
+                            <p class="text-xs sm:text-sm text-emerald-800">$A = A^T$, artinya elemen $a_{ij} = a_{ji}$ (contoh: elemen baris 1 kolom 2 sama dengan baris 2 kolom 1).</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+                            <div class="font-bold text-rose-900 text-sm mb-1">⚠️ Tips Anti-Salah:</div>
+                            <p class="text-xs sm:text-sm text-rose-800">Jika persamaan berbentuk $A = B^T$, <strong>tuliskan dulu matriks $B^T$</strong> secara lengkap di kertas sebelum menyamakan angkanya agar tidak salah posisi!</p>
+                        </div>
+                    </div>
+                `,
+                example: {
+                    problem: `Diketahui $A = \\begin{pmatrix} 3 & 2x - 1 \\\\ 4 & 8 \\end{pmatrix}$ dan $B = \\begin{pmatrix} 3 & 4 \\\\ 9 & 8 \\end{pmatrix}$. Jika $A = B^T$, tentukan nilai $x$!`,
+                    steps: [
+                        `<strong>Langkah 1 (Transpose-kan matriks B):</strong> Tukar baris B menjadi kolom:<br>$$B^T = \\begin{pmatrix} 3 & 9 \\\\ 4 & 8 \\end{pmatrix}$$`,
+                        `<strong>Langkah 2 (Samakan posisi yang seletak):</strong> Bandingkan baris 1 kolom 2 dari $A$ dan $B^T$:<br>$$2x - 1 = 9$$`,
+                        `<strong>Langkah 3 (Selesaikan aljabarnya):</strong><br>$$2x = 9 + 1 \\Rightarrow 2x = 10 \\Rightarrow x = 5$$`
+                    ]
+                },
+                practices: [
+                    {
+                        q: `Diketahui matriks simetris $S = \\begin{pmatrix} 4 & 3y + 1 \\\\ 10 & 7 \\end{pmatrix}$. Tentukan nilai $y$!`,
+                        hint: "Karena simetris (S = S^T), maka 3y + 1 harus sama dengan 10.",
+                        answer: "3",
+                        explanation: "Pada matriks simetris, $s_{12} = s_{21}$, sehingga $3y + 1 = 10 \\Rightarrow 3y = 9 \\Rightarrow y = 3$."
+                    },
+                    {
+                        q: `Diketahui $\\begin{pmatrix} a + 2 & 5 \\\\ 3 & b - 1 \\end{pmatrix} = \\begin{pmatrix} 6 & 3 \\\\ 5 & 4 \\end{pmatrix}^T$. Berapakah nilai $a + b$?`,
+                        hint: "Transpose-kan dulu matriks sebelah kanan, lalu cari nilai a dan b.",
+                        answer: "9",
+                        explanation: "Transpose matriks kanan adalah $\\begin{pmatrix} 6 & 5 \\\\ 3 & 4 \\end{pmatrix}$. Maka $a + 2 = 6 \\Rightarrow a = 4$, dan $b - 1 = 4 \\Rightarrow b = 5$. Jadi $a + b = 4 + 5 = 9$."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "Operasi Aljabar & Perkalian Matriks",
+                kisi: "Kisi-kisi No. 8 – 14, 29",
+                goal: "Menguasai penjumlahan, pengurangan, perkalian skalar, serta syarat dan teknik perkalian dua matriks (BA-KO).",
+                feynman: `
+                    <p class="mb-3">Penjumlahan dan pengurangan matriks itu mudah: cukup jumlahkan atau kurangkan angka yang berada di posisi yang sama (syaratnya: ordo harus sama persis).</p>
+                    <p>Untuk <strong>Perkalian Dua Matriks</strong>, gunakan jurus <strong>BA-KO</strong>: kalikan <strong>BA</strong>ris dari matriks pertama dengan <strong>KO</strong>lom dari matriks kedua, lalu jumlahkan hasilnya!</p>
+                `,
+                formulas: `
+                    <div class="space-y-3">
+                        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-100">
+                            <div class="font-bold text-indigo-900 text-sm mb-1">1. Syarat & Ordo Hasil Perkalian Matriks</div>
+                            <p class="text-xs sm:text-sm text-indigo-800">$A_{(m \\times \\mathbf{n})} \\times B_{(\\mathbf{n} \\times p)} = C_{(m \\times p)}$. Kolom matriks pertama wajib sama dengan baris matriks kedua!</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+                            <div class="font-bold text-emerald-900 text-sm mb-1">2. Sifat Penting Perkalian Matriks</div>
+                            <p class="text-xs sm:text-sm text-emerald-800"><strong>Tidak Komutatif ($A \\times B \\neq B \\times A$)</strong>. Urutan perkalian tidak boleh ditukar sembarangan!</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+                            <div class="font-bold text-rose-900 text-sm mb-1">⚠️ Trik Anti-Salah BA-KO:</div>
+                            <p class="text-xs sm:text-sm text-rose-800">Garisi mendatar angka-angka pada matriks kiri, dan garisi menurun angka-angka pada matriks kanan agar mata tidak salah lompat angka.</p>
+                        </div>
+                    </div>
+                `,
+                example: {
+                    problem: `Hitung hasil perkalian $A \\times B$ jika $A = \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$ dan $B = \\begin{pmatrix} 2 & 0 \\\\ 1 & 5 \\end{pmatrix}$!`,
+                    steps: [
+                        `<strong>Baris 1 $\\times$ Kolom 1:</strong> $(1 \\times 2) + (2 \\times 1) = 2 + 2 = 4$`,
+                        `<strong>Baris 1 $\\times$ Kolom 2:</strong> $(1 \\times 0) + (2 \\times 5) = 0 + 10 = 10$`,
+                        `<strong>Baris 2 $\\times$ Kolom 1:</strong> $(3 \\times 2) + (4 \\times 1) = 6 + 4 = 10$`,
+                        `<strong>Baris 2 $\\times$ Kolom 2:</strong> $(3 \\times 0) + (4 \\times 5) = 0 + 20 = 20$<br>Hasil akhir: $\\begin{pmatrix} 4 & 10 \\\\ 10 & 20 \\end{pmatrix}$.`
+                    ]
+                },
+                practices: [
+                    {
+                        q: `Diketahui $P = \\begin{pmatrix} 3 & 1 \\\\ 2 & 4 \\end{pmatrix}$ dan $Q = \\begin{pmatrix} 2 & -1 \\\\ 5 & 3 \\end{pmatrix}$. Berapakah elemen pada **baris ke-1 kolom ke-2** dari hasil $P \\times Q$?`,
+                        hint: "Kalikan Baris 1 dari P [3, 1] dengan Kolom 2 dari Q [-1, 3].",
+                        answer: "0",
+                        explanation: "Baris 1 P $\\times$ Kolom 2 Q = $(3 \\times (-1)) + (1 \\times 3) = -3 + 3 = 0$."
+                    },
+                    {
+                        q: `Jika matriks $A$ berordo $3 \\times 5$ dan matriks $B$ berordo $5 \\times 2$, berapakah banyak baris pada matriks hasil perkalian $A \\times B$?`,
+                        hint: "Ordo hasil perkalian adalah (baris matriks pertama) x (kolom matriks kedua).",
+                        answer: "3",
+                        explanation: "Perkalian $A_{(3 \\times 5)} \\times B_{(5 \\times 2)}$ menghasilkan matriks berordo $3 \\times 2$, sehingga banyak barisnya adalah $3$."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "Determinan Matriks 2×2, 3×3, & Matriks Singular",
+                kisi: "Kisi-kisi No. 15 – 19, 26",
+                goal: "Menghitung nilai determinan matriks persegi ordo 2×2 maupun 3×3 (Sarrus) dan menganalisis syarat matriks singular.",
+                feynman: `
+                    <p class="mb-3">Determinan adalah <strong>satu angka tunggal</strong> yang menjadi "nilai identitas" dari sebuah matriks persegi. Simbolnya memakai garis lurus: $|A|$ atau $\\det(A)$.</p>
+                    <p>Jika nilai determinannya ternyata <strong>nol ($\\det(A) = 0$)</strong>, matriks itu disebut <strong>Matriks Singular</strong>—artinya matriks tersebut tidak punya kebalikan (invers).</p>
+                `,
+                formulas: `
+                    <div class="space-y-3">
+                        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-100">
+                            <div class="font-bold text-indigo-900 text-sm mb-1">1. Determinan Ordo $2 \\times 2$</div>
+                            <p class="text-xs sm:text-sm text-indigo-800">Untuk $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$, maka $\\det(A) = (a \\times d) - (b \\times c)$.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+                            <div class="font-bold text-emerald-900 text-sm mb-1">2. Determinan Ordo $3 \\times 3$ (Metode Sarrus)</div>
+                            <p class="text-xs sm:text-sm text-emerald-800">Salin 2 kolom pertama ke sebelah kanan matriks, lalu jumlahkan hasil kali 3 diagonal menurun dikurangi jumlah hasil kali 3 diagonal menanjak.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+                            <div class="font-bold text-rose-900 text-sm mb-1">3. Syarat Matriks Singular (Tidak Punya Invers)</div>
+                            <p class="text-xs sm:text-sm text-rose-800">$\\det(A) = 0$. Hati-hati tanda minus ganda saat menghitung $ad - bc$!</p>
+                        </div>
+                    </div>
+                `,
+                example: {
+                    problem: `Diketahui matriks $M = \\begin{pmatrix} 6 & 4 \\\\ x & 2 \\end{pmatrix}$ merupakan matriks singular. Tentukan nilai $x$!`,
+                    steps: [
+                        `<strong>Langkah 1 (Gunakan syarat matriks singular):</strong> $\\det(M) = 0$.`,
+                        `<strong>Langkah 2 (Masukkan rumus determinan 2×2):</strong> $(6 \\times 2) - (4 \\times x) = 0$.`,
+                        `<strong>Langkah 3 (Hitung nilai x):</strong> $12 - 4x = 0 \\Rightarrow 4x = 12 \\Rightarrow x = 3$.`
+                    ]
+                },
+                practices: [
+                    {
+                        q: `Hitunglah nilai determinan dari matriks $K = \\begin{pmatrix} 5 & -2 \\\\ 3 & 4 \\end{pmatrix}$!`,
+                        hint: "Hati-hati tanda minus: (5 x 4) - (-2 x 3) = 20 - (-6).",
+                        answer: "26",
+                        explanation: "$\\det(K) = (5 \\times 4) - (-2 \\times 3) = 20 - (-6) = 20 + 6 = 26$."
+                    },
+                    {
+                        q: `Diketahui matriks $L = \\begin{pmatrix} 9 & 3 \\\\ k & 2 \\end{pmatrix}$ tidak memiliki invers (singular). Berapakah nilai $k$?`,
+                        hint: "Gunakan syarat det(L) = 0, yaitu (9 x 2) - (3 x k) = 0.",
+                        answer: "6",
+                        explanation: "$\\det(L) = 0 \\Rightarrow 18 - 3k = 0 \\Rightarrow 3k = 18 \\Rightarrow k = 6$."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: "Invers Matriks, Persamaan AX = B, & Soal Cerita",
+                kisi: "Kisi-kisi No. 20, 27 – 28, 30",
+                goal: "Menentukan invers matriks ordo 2×2, menyelesaikan persamaan matriks AX = B, dan memodelkan masalah sehari-hari.",
+                feynman: `
+                    <p class="mb-3">Di dunia matriks <strong>tidak ada pembagian</strong>! Untuk "membagi" atau memindahkan matriks ke ruas sebelah, kita memakai <strong>Invers Matriks ($A^{-1}$)</strong>.</p>
+                    <p>Karena perkalian matriks tidak komutatif, ingat aturan sakral: <strong>"Kiri tetap di kiri, kanan tetap di kanan"</strong> saat memindahkan matriks!</p>
+                `,
+                formulas: `
+                    <div class="space-y-3">
+                        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-100">
+                            <div class="font-bold text-indigo-900 text-sm mb-1">1. Rumus Invers Matriks $2 \\times 2$</div>
+                            <p class="text-xs sm:text-sm text-indigo-800">$$A^{-1} = \\frac{1}{ad - bc} \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$$ (Tukar diagonal utama, ubah tanda diagonal samping).</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+                            <div class="font-bold text-emerald-900 text-sm mb-1">2. Penyelesaian Persamaan Matriks</div>
+                            <p class="text-xs sm:text-sm text-emerald-800">• Jika $A \\cdot X = B \\Rightarrow X = A^{-1} \\cdot B$ ($A^{-1}$ di kiri)<br>• Jika $X \\cdot A = B \\Rightarrow X = B \\cdot A^{-1}$ ($A^{-1}$ di kanan)</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+                            <div class="font-bold text-rose-900 text-sm mb-1">⚠️ Tips Anti-Salah Soal Cerita:</div>
+                            <p class="text-xs sm:text-sm text-rose-800">Jika mencari harga barang dalam soal cerita dan hasilnya negatif, segera periksa kembali tanda plus/minus pada perhitungan determinanmu!</p>
+                        </div>
+                    </div>
+                `,
+                example: {
+                    problem: `Tentukan matriks $X$ yang memenuhi persamaan $\\begin{pmatrix} 4 & 3 \\\\ 5 & 4 \\end{pmatrix} X = \\begin{pmatrix} 10 \\\\ 13 \\end{pmatrix}$!`,
+                    steps: [
+                        `<strong>Langkah 1 (Cari determinan A):</strong> $\\det(A) = (4 \\times 4) - (3 \\times 5) = 16 - 15 = 1$.`,
+                        `<strong>Langkah 2 (Susun invers $A^{-1}$):</strong> $A^{-1} = \\frac{1}{1} \\begin{pmatrix} 4 & -3 \\\\ -5 & 4 \\end{pmatrix} = \\begin{pmatrix} 4 & -3 \\\\ -5 & 4 \\end{pmatrix}$.`,
+                        `<strong>Langkah 3 (Kalikan $X = A^{-1}B$):</strong><br>$$X = \\begin{pmatrix} 4 & -3 \\\\ -5 & 4 \\end{pmatrix} \\begin{pmatrix} 10 \\\\ 13 \\end{pmatrix} = \\begin{pmatrix} 40 - 39 \\\\ -50 + 52 \\end{pmatrix} = \\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}$$`
+                    ]
+                },
+                practices: [
+                    {
+                        q: `Diketahui persamaan matriks $\\begin{pmatrix} 5 & 2 \\\\ 2 & 1 \\end{pmatrix} X = \\begin{pmatrix} 9 \\\\ 4 \\end{pmatrix}$. Berapakah nilai elemen baris pertama pada matriks $X$?`,
+                        hint: "det(A) = 5 - 4 = 1. Inversnya adalah [[1, -2], [-2, 5]]. Kalikan baris 1 invers dengan [9, 4].",
+                        answer: "1",
+                        explanation: "$X = \\begin{pmatrix} 1 & -2 \\\\ -2 & 5 \\end{pmatrix} \\begin{pmatrix} 9 \\\\ 4 \\end{pmatrix} = \\begin{pmatrix} 9 - 8 \\\\ -18 + 20 \\end{pmatrix} = \\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}$. Elemen baris pertamanya adalah $1$."
+                    },
+                    {
+                        q: `Harga 2 buku dan 1 pensil Rp7.000, sedangkan 3 buku dan 2 pensil Rp11.000. Jika diselesaikan dengan invers matriks, berapakah harga 1 buku (dalam ribuan, tulis angkanya saja misal 3000)?`,
+                        hint: "det(A) = 4 - 3 = 1. Kalikan [[2, -1], [-3, 2]] dengan [7000, 11000].",
+                        answer: "3000",
+                        explanation: "$\\begin{pmatrix} x \\\\ y \\end{pmatrix} = \\begin{pmatrix} 2 & -1 \\\\ -3 & 2 \\end{pmatrix} \\begin{pmatrix} 7000 \\\\ 11000 \\end{pmatrix} = \\begin{pmatrix} 14000 - 11000 \\\\ -21000 + 22000 \\end{pmatrix} = \\begin{pmatrix} 3000 \\\\ 1000 \\end{pmatrix}$. Harga 1 buku adalah $3000$."
+                    }
+                ]
+            },
+            {
+                id: 6,
+                title: "Transformasi Geometri: Translasi & Refleksi",
+                kisi: "Kisi-kisi No. 21 – 24, 31 – 32",
+                goal: "Menentukan bayangan titik maupun persamaan garis akibat pergeseran (translasi) dan pencerminan (refleksi).",
+                feynman: `
+                    <p class="mb-3"><strong>Translasi (Pergeseran)</strong> hanyalah menggeser posisi titik sejauh $a$ langkah mendatar dan $b$ langkah tegak—cukup <strong>dijumlahkan</strong> saja koordinatnya!</p>
+                    <p><strong>Refleksi (Pencerminan)</strong> memantulkan titik terhadap garis cermin tertentu. Jika yang ditransformasikan berupa <strong>persamaan garis</strong>, nyatakan $x$ dan $y$ dalam $x'$ dan $y'$, lalu substitusikan ke persamaan garis awal.</p>
+                `,
+                formulas: `
+                    <div class="space-y-3">
+                        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-100">
+                            <div class="font-bold text-indigo-900 text-sm mb-1">1. Rumus Translasi $T = \\begin{pmatrix} a \\\\ b \\end{pmatrix}$</div>
+                            <p class="text-xs sm:text-sm text-indigo-800">$A(x, y) \\xrightarrow{T} A'(x + a, y + b)$.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+                            <div class="font-bold text-emerald-900 text-sm mb-1">2. Tabel 7 Rumus Refleksi Titik $(x, y)$</div>
+                            <ul class="text-xs sm:text-sm text-emerald-900 space-y-1 mt-1">
+                                <li>• Sumbu $X \\rightarrow (x, -y)$ | Sumbu $Y \\rightarrow (-x, y)$</li>
+                                <li>• Titik Asal $(0,0) \\rightarrow (-x, -y)$</li>
+                                <li>• Garis $y = x \\rightarrow (y, x)$ | Garis $y = -x \\rightarrow (-y, -x)$</li>
+                                <li>• Garis $x = h \\rightarrow (2h - x, y)$ | Garis $y = k \\rightarrow (x, 2k - y)$</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+                            <div class="font-bold text-rose-900 text-sm mb-1">⚠️ Anti-Salah Bayangan Garis:</div>
+                            <p class="text-xs sm:text-sm text-rose-800">Pada translasi garis oleh $T(a,b)$, karena $x' = x + a$, maka substitusi ke persamaan garis menjadi <strong>$x = x' - a$</strong> (tandanya berlawanan saat masuk ke persamaan garis!).</p>
+                        </div>
+                    </div>
+                `,
+                example: {
+                    problem: `Titik $K(3, -4)$ ditranslasikan oleh $T = \\begin{pmatrix} -5 \\\\ 2 \\end{pmatrix}$, lalu bayangannya dicerminkan terhadap sumbu $Y$. Tentukan koordinat akhir $K''$!`,
+                    steps: [
+                        `<strong>Langkah 1 (Translasi titik K):</strong><br>$$K'(3 + (-5), -4 + 2) = K'(-2, -2)$$`,
+                        `<strong>Langkah 2 (Refleksi terhadap sumbu Y):</strong> Rumus sumbu $Y$ mengubah tanda $x$, sedangkan $y$ tetap:<br>$$K''(-(-2), -2) = K''(2, -2)$$`
+                    ]
+                },
+                practices: [
+                    {
+                        q: `Titik $B(4, -6)$ dicerminkan terhadap garis $y = x$. Tuliskan koordinat bayangannya dalam format (x, y) tanpa spasi berlebih, contoh: (1,2)`,
+                        hint: "Pencerminan terhadap garis y = x menukar posisi x dan y menjadi (y, x).",
+                        answer: "(-6,4)",
+                        explanation: "Refleksi terhadap garis $y = x$ menukar $(x, y) \\rightarrow (y, x)$, sehingga $B(4, -6)$ menjadi $B'(-6, 4)$."
+                    },
+                    {
+                        q: `Titik $P(-2, 5)$ ditranslasikan oleh $T = \\begin{pmatrix} 6 \\\\ -3 \\end{pmatrix}$. Tuliskan koordinat bayangan $P'$ dalam format (x,y)!`,
+                        hint: "Jumlahkan (-2 + 6, 5 + (-3)).",
+                        answer: "(4,2)",
+                        explanation: "$P'(-2 + 6, 5 - 3) = P'(4, 2)$."
+                    }
+                ]
+            }
+        ];
+
+        // Data Flashcards Active Recall
+        const flashcardsData = [
+            { cat: "Ordo & Elemen", front: "Apa arti notasi elemen $a_{32}$ pada suatu matriks?", back: "Elemen yang terletak pada <strong>baris ke-3</strong> (mendatar) dan <strong>kolom ke-2</strong> (menurun)." },
+            { cat: "Matriks Simetris", front: "Apa syarat sebuah matriks persegi $A$ disebut Matriks Simetris?", back: "Matriks tersebut sama dengan transpose-nya: <strong>$A = A^T$</strong> (elemen $a_{ij} = a_{ji}$)." },
+            { cat: "Perkalian Matriks", front: "Jika matriks $A_{(2 \\times 3)}$ dikalikan dengan $B_{(3 \\times 4)}$, berapakah ordo matriks hasilnya?", back: "Ordonya adalah <strong>$2 \\times 4$</strong> (mengambil baris matriks pertama dan kolom matriks kedua)." },
+            { cat: "Sifat Perkalian", front: "Apakah perkalian matriks bersifat komutatif ($A \\times B = B \\times A$)?", back: "<strong>Tidak!</strong> Secara umum $A \\times B \\neq B \\times A$, sehingga urutan perkalian matriks tidak boleh dibalik." },
+            { cat: "Determinan & Invers", front: "Apa syarat sebuah matriks persegi tidak memiliki invers (Matriks Singular)?", back: "Nilai determinannya sama dengan nol: <strong>$\\det(A) = 0$</strong> atau $ad - bc = 0$." },
+            { cat: "Invers Matriks", front: "Bagaimana rumus invers dari matriks $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$?", back: "$$A^{-1} = \\frac{1}{ad - bc} \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$$" },
+            { cat: "Persamaan Matriks", front: "Bagaimana cara mencari matriks $X$ dari persamaan $A \\cdot X = B$ dan $X \\cdot A = B$?", back: "• $A \\cdot X = B \\Rightarrow X = A^{-1} \\cdot B$ (kiri)<br>• $X \\cdot A = B \\Rightarrow X = B \\cdot A^{-1}$ (kanan)" },
+            { cat: "Refleksi Geometri", front: "Apa bayangan titik $(x, y)$ jika dicerminkan terhadap garis $y = x$ dan garis $y = -x$?", back: "• Garis $y = x \\rightarrow <strong>(y, x)</strong>$<br>• Garis $y = -x \\rightarrow <strong>(-y, -x)</strong>$" },
+            { cat: "Refleksi Garis Sejajar", front: "Apa bayangan titik $(x, y)$ jika dicerminkan terhadap garis $x = h$ dan garis $y = k$?", back: "• Garis $x = h \\rightarrow <strong>(2h - x, y)</strong>$<br>• Garis $y = k \\rightarrow <strong>(x, 2k - y)</strong>$" },
+            { cat: "Translasi Garis", front: "Jika garis $ax + by = c$ ditranslasikan oleh $T = \\begin{pmatrix} p \\\\ q \\end{pmatrix}$, apa yang disubstitusikan ke $x$ dan $y$?", back: "Substitusikan <strong>$x = x' - p$</strong> dan <strong>$y = y' - q$</strong> ke dalam persamaan garis awal." }
+        ];
+
+        // State Aplikasi
+        let activeStageIdx = 0;
+        let activeStageTab = 'concept';
+        let unlockedStages = [true, false, false, false, false, false];
+        let completedStages = [false, false, false, false, false, false];
+        let stagePracticeStatus = curriculumStages.map(s => s.practices.map(() => false));
+        let revealedExampleSteps = 1;
+        let freeMode = false;
+        let errorLogs = [];
+        let currentFlashcard = 0;
+
+        // Render KaTeX aman
+        function renderMath() {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // Navigasi Utama (Ruang Belajar / Lab Visual / Flashcards / Error Log)
+        function switchMainView(viewName) {
+            ['study', 'lab', 'flashcards', 'errorlog'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+                const btn = document.getElementById(`nav-${v}-btn`);
+                btn.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+            });
+
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${viewName}-btn`);
+            activeBtn.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition";
+
+            if (viewName === 'lab') {
+                calcMatrixLab();
+                drawGeoCanvas();
+            } else if (viewName === 'errorlog') {
+                renderErrorLog();
+            }
+            renderMath();
+        }
+
+        // Toggle Mode Bebas Lompat Tahap
+        function toggleFreeMode() {
+            freeMode = document.getElementById('free-mode-toggle').checked;
+            renderRoadmap();
+        }
+
+        // Render Sidebar Roadmap 6 Tahap
+        function renderRoadmap() {
+            const list = document.getElementById('roadmap-list');
+            list.innerHTML = '';
+
+            curriculumStages.forEach((stage, idx) => {
+                const isAccessible = freeMode || unlockedStages[idx];
+                const isCompleted = completedStages[idx];
+                const isActive = idx === activeStageIdx;
+
+                const btn = document.createElement('button');
+                btn.disabled = !isAccessible;
+                btn.onclick = () => {
+                    activeStageIdx = idx;
+                    activeStageTab = 'concept';
+                    revealedExampleSteps = 1;
+                    renderRoadmap();
+                    renderStageContent();
+                };
+
+                let statusIcon = isCompleted ? '✅' : (isAccessible ? '🔓' : '🔒');
+                let baseClass = "w-full text-left p-3.5 rounded-xl border transition flex items-start gap-3 ";
+
+                if (isActive) {
+                    baseClass += "bg-indigo-50 border-indigo-600 ring-1 ring-indigo-600 shadow-sm ";
+                } else if (isCompleted) {
+                    baseClass += "bg-emerald-50/60 border-emerald-200 hover:bg-emerald-50 ";
+                } else if (isAccessible) {
+                    baseClass += "bg-white border-slate-200 hover:bg-slate-50 ";
+                } else {
+                    baseClass += "bg-slate-50 border-slate-200 opacity-60 cursor-not-allowed ";
+                }
+
+                btn.className = baseClass;
+                btn.innerHTML = `
+                    <span class="text-base mt-0.5">${statusIcon}</span>
+                    <div class="flex-grow">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-bold uppercase tracking-wider ${isActive ? 'text-indigo-600' : 'text-slate-500'}">Tahap ${stage.id}</span>
+                            <span class="text-[10px] font-semibold text-slate-400">${stage.kisi}</span>
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-800 leading-snug mt-0.5">${stage.title}</div>
+                    </div>
+                `;
+                list.appendChild(btn);
+            });
+
+            updateOverallProgress();
+        }
+
+        function updateOverallProgress() {
+            const doneCount = completedStages.filter(Boolean).length;
+            const pct = Math.round((doneCount / curriculumStages.length) * 100);
+            document.getElementById('overall-progress-text').textContent = `${pct}% (${doneCount}/6 Tahap)`;
+            document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+        }
+
+        // Ganti Sub-Tab di dalam Tahap Aktif
+        function switchStageTab(tabName) {
+            activeStageTab = tabName;
+            renderStageContent();
+        }
+
+        // Render Konten Utama Tahap Aktif
+        function renderStageContent() {
+            const stage = curriculumStages[activeStageIdx];
+            document.getElementById('stage-badge').textContent = `Tahap ${stage.id} dari ${curriculumStages.length}`;
+            document.getElementById('stage-kisi-badge').textContent = stage.kisi;
+            document.getElementById('stage-title').textContent = stage.title;
+            document.getElementById('stage-goal').textContent = `Tujuan: ${stage.goal}`;
+
+            // Update styling 4 sub-tab
+            ['concept', 'formulas', 'example', 'practice'].forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                if (t === activeStageTab) {
+                    el.className = "py-2 px-3 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition text-center";
+                } else if (t === 'practice') {
+                    el.className = "py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition text-center";
+                } else {
+                    el.className = "py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center";
+                }
+            });
+
+            const area = document.getElementById('stage-content-area');
+            area.innerHTML = '';
+
+            if (activeStageTab === 'concept') {
+                area.innerHTML = `
+                    <div class="flex items-center gap-2 text-indigo-700 font-bold text-sm mb-3">
+                        <span>💡 Penjelasan Konsep Dasar (Feynman Technique)</span>
+                    </div>
+                    <div class="text-sm sm:text-base text-slate-700 leading-relaxed space-y-3">
+                        ${stage.feynman}
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex justify-end">
+                        <button onclick="switchStageTab('formulas')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                            Lanjut ke Rumus & Tips Anti-Salah →
+                        </button>
+                    </div>
+                `;
+            } else if (activeStageTab === 'formulas') {
+                area.innerHTML = `
+                    <div class="flex items-center gap-2 text-indigo-700 font-bold text-sm mb-3">
+                        <span>📐 Rumus Penting & Kesalahan Umum yang Harus Dihindari</span>
+                    </div>
+                    ${stage.formulas}
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between">
+                        <button onclick="switchStageTab('concept')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs sm:text-sm hover:bg-slate-50">
+                            ← Kembali
+                        </button>
+                        <button onclick="switchStageTab('example')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                            Lihat Contoh Soal Bertahap →
+                        </button>
+                    </div>
+                `;
+            } else if (activeStageTab === 'example') {
+                const stepsHtml = stage.example.steps.slice(0, revealedExampleSteps).map((step, idx) => `
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 leading-relaxed fade-in">
+                        ${step}
+                    </div>
+                `).join('');
+
+                const hasMoreSteps = revealedExampleSteps < stage.example.steps.length;
+
+                area.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-indigo-700 font-bold text-sm">📝 Worked Example (Contoh Soal & Penyelesaian Bertahap)</span>
+                        <span class="text-xs font-semibold text-slate-500">Langkah ${revealedExampleSteps} / ${stage.example.steps.length}</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-sm sm:text-base font-medium text-slate-900 mb-4">
+                        ${stage.example.problem}
+                    </div>
+                    <div class="space-y-3 mb-4">
+                        ${stepsHtml}
+                    </div>
+                    ${hasMoreSteps ? `
+                        <button onclick="revealNextExampleStep()" class="w-full py-2.5 rounded-xl border-2 border-dashed border-indigo-400 text-indigo-700 font-bold text-xs sm:text-sm hover:bg-indigo-50 transition mb-4">
+                            + Buka Langkah Penyelesaian Berikutnya
+                        </button>
+                    ` : `
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold text-center mb-4">
+                            ✓ Seluruh langkah penyelesaian contoh soal telah ditampilkan!
+                        </div>
+                    `}
+                    <div class="pt-4 border-t border-slate-100 flex justify-between">
+                        <button onclick="switchStageTab('formulas')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs sm:text-sm hover:bg-slate-50">
+                            ← Kembali
+                        </button>
+                        <button onclick="switchStageTab('practice')" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                            Coba Latihan Mandiri Sekarang ✍️
+                        </button>
+                    </div>
+                `;
+            } else if (activeStageTab === 'practice') {
+                const practicesHtml = stage.practices.map((p, pIdx) => {
+                    const isSolved = stagePracticeStatus[activeStageIdx][pIdx];
+                    return `
+                        <div class="p-5 rounded-2xl border ${isSolved ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50 border-slate-200'} space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Latihan Soal #${pIdx + 1}</span>
+                                ${isSolved ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✓ Selesai</span>' : ''}
+                            </div>
+                            <div class="text-sm sm:text-base text-slate-800 leading-relaxed">${p.q}</div>
+                            
+                            <div class="flex flex-wrap items-center gap-2 pt-1">
+                                <input type="text" id="prac-input-${pIdx}" placeholder="Ketik jawabanmu di sini..." class="flex-grow sm:max-w-xs px-3.5 py-2 text-sm font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 bg-white">
+                                <button onclick="checkPracticeAnswer(${pIdx})" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                                    Periksa Jawaban
+                                </button>
+                                <button onclick="toggleHint(${pIdx})" class="px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 font-semibold text-xs hover:bg-amber-100 transition">
+                                    💡 Petunjuk
+                                </button>
+                            </div>
+
+                            <div id="prac-hint-${pIdx}" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                                <strong>Petunjuk Tutor:</strong> ${p.hint}
+                            </div>
+
+                            <div id="prac-feedback-${pIdx}" class="hidden p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed"></div>
+                        </div>
+                    `;
+                }).join('');
+
+                const allSolved = stagePracticeStatus[activeStageIdx].every(Boolean);
+                const nextStageExists = activeStageIdx < curriculumStages.length - 1;
+
+                area.innerHTML = `
+                    <div class="mb-4">
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">✍️ Latihan Mandiri Bertingkat (Active Recall)</h3>
+                        <p class="text-xs text-slate-500">Selesaikan seluruh soal latihan di bawah ini dengan benar untuk menuntaskan Tahap ${stage.id}.</p>
+                    </div>
+                    <div class="space-y-4">
+                        ${practicesHtml}
+                    </div>
+                    ${allSolved && nextStageExists ? `
+                        <div class="mt-6 p-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex flex-wrap items-center justify-between gap-3 shadow-md fade-in">
+                            <div>
+                                <div class="font-bold text-sm">🎉 Hebat! Tahap ${stage.id} Telah Dikuasai!</div>
+                                <div class="text-xs text-emerald-100">Tahap berikutnya sekarang sudah terbuka untukmu.</div>
+                            </div>
+                            <button onclick="goToNextStage()" class="px-4 py-2 rounded-xl bg-white text-emerald-800 font-extrabold text-xs sm:text-sm hover:bg-emerald-50 transition shadow-sm">
+                                Lanjut ke Tahap ${stage.id + 1} →
+                            </button>
+                        </div>
+                    ` : ''}
+                `;
+            }
+
+            renderMath();
+        }
+
+        function revealNextExampleStep() {
+            const stage = curriculumStages[activeStageIdx];
+            if (revealedExampleSteps < stage.example.steps.length) {
+                revealedExampleSteps++;
+                renderStageContent();
+            }
+        }
+
+        function toggleHint(pIdx) {
+            const el = document.getElementById(`prac-hint-${pIdx}`);
+            el.classList.toggle('hidden');
+        }
+
+        // Validasi Jawaban Latihan Mandiri
+        function checkPracticeAnswer(pIdx) {
+            const stage = curriculumStages[activeStageIdx];
+            const practice = stage.practices[pIdx];
+            const inputEl = document.getElementById(`prac-input-${pIdx}`);
+            const feedbackEl = document.getElementById(`prac-feedback-${pIdx}`);
+
+            // Normalisasi spasi pada jawaban koordinat seperti (-6, 4) -> (-6,4)
+            const userVal = inputEl.value.replace(/\s+/g, '').toLowerCase();
+            const correctVal = practice.answer.replace(/\s+/g, '').toLowerCase();
+
+            if (!userVal) {
+                feedbackEl.className = "p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm block";
+                feedbackEl.innerHTML = "Silakan isi jawabanmu terlebih dahulu sebelum memeriksa ya!";
+                return;
+            }
+
+            if (userVal === correctVal) {
+                stagePracticeStatus[activeStageIdx][pIdx] = true;
+                feedbackEl.className = "p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs sm:text-sm block fade-in";
+                feedbackEl.innerHTML = `<strong>✅ Tepat Sekali!</strong> ${practice.explanation}`;
+
+                // Cek apakah semua soal di tahap ini sudah benar
+                if (stagePracticeStatus[activeStageIdx].every(Boolean)) {
+                    completedStages[activeStageIdx] = true;
+                    if (activeStageIdx + 1 < curriculumStages.length) {
+                        unlockedStages[activeStageIdx + 1] = true;
+                    }
+                    document.getElementById('tutor-greeting').textContent = `"Luar biasa! Kamu berhasil menuntaskan ${stage.title}. Semangat terus menuju penguasaan 100%!"`;
+                }
+                renderRoadmap();
+                // Re-render jika tahap baru saja selesai agar tombol lanjut muncul
+                if (stagePracticeStatus[activeStageIdx].every(Boolean)) {
+                    setTimeout(() => {
+                        renderStageContent();
+                        const fb = document.getElementById(`prac-feedback-${pIdx}`);
+                        if (fb) {
+                            fb.className = "p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs sm:text-sm block";
+                            fb.innerHTML = `<strong>✅ Tepat Sekali!</strong> ${practice.explanation}`;
+                            renderMath();
+                        }
+                    }, 300);
+                }
+            } else {
+                feedbackEl.className = "p-3.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-900 text-xs sm:text-sm block fade-in";
+                feedbackEl.innerHTML = `<strong>❌ Belum Tepat.</strong> Jawabanmu (<code>${inputEl.value}</code>) masih keliru. Coba cek kembali tanda plus/minus atau klik tombol <em>Petunjuk</em>! Soal ini otomatis dicatat ke <strong>Error Log</strong> untuk bahan evaluasi.`;
+
+                // Catat ke Error Log jika belum tercatat
+                const logKey = `${stage.id}-${pIdx}`;
+                if (!errorLogs.some(item => item.key === logKey)) {
+                    errorLogs.push({
+                        key: logKey,
+                        stageTitle: `Tahap ${stage.id}: ${stage.title}`,
+                        question: practice.q,
+                        wrongAnswer: inputEl.value,
+                        explanation: practice.explanation
+                    });
+                    updateErrorBadge();
+                }
+            }
+            renderMath();
+        }
+
+        function goToNextStage() {
+            if (activeStageIdx + 1 < curriculumStages.length) {
+                activeStageIdx++;
+                activeStageTab = 'concept';
+                revealedExampleSteps = 1;
+                renderRoadmap();
+                renderStageContent();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // =========================================================
+        // ERROR LOG FUNCTIONS
+        // =========================================================
+        function updateErrorBadge() {
+            const badge = document.getElementById('error-badge');
+            if (errorLogs.length > 0) {
+                badge.textContent = errorLogs.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function renderErrorLog() {
+            const container = document.getElementById('error-log-container');
+            if (errorLogs.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+                        <div class="text-3xl mb-2">🌟</div>
+                        <div class="font-bold text-slate-800 text-sm">Catatan Kesalahan Masih Kosong!</div>
+                        <p class="text-xs text-slate-500 mt-1">Belum ada kesalahan perhitungan yang tercatat. Pertahankan ketelitianmu saat mengerjakan latihan mandiri!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = errorLogs.map(err => `
+                <div class="p-4 rounded-xl bg-rose-50/50 border border-rose-200 space-y-2">
+                    <div class="text-xs font-bold text-rose-700">${err.stageTitle}</div>
+                    <div class="text-sm text-slate-800">${err.question}</div>
+                    <div class="text-xs text-rose-600">Jawabanmu sebelumnya: <strong>${err.wrongAnswer}</strong></div>
+                    <div class="p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-700">
+                        <strong>Pembahasan Benar:</strong> ${err.explanation}
+                    </div>
+                </div>
+            `).join('');
+            renderMath();
+        }
+
+        function clearErrorLog() {
+            errorLogs = [];
+            updateErrorBadge();
+            renderErrorLog();
+        }
+
+        // =========================================================
+        // LAB 1: KALKULATOR & VISUALISATOR PERKALIAN MATRIKS BA-KO
+        // =========================================================
+        function calcMatrixLab() {
+            const a00 = Number(document.getElementById('mA00').value) || 0;
+            const a01 = Number(document.getElementById('mA01').value) || 0;
+            const a10 = Number(document.getElementById('mA10').value) || 0;
+            const a11 = Number(document.getElementById('mA11').value) || 0;
+
+            const b00 = Number(document.getElementById('mB00').value) || 0;
+            const b01 = Number(document.getElementById('mB01').value) || 0;
+            const b10 = Number(document.getElementById('mB10').value) || 0;
+            const b11 = Number(document.getElementById('mB11').value) || 0;
+
+            document.getElementById('mC00').textContent = (a00 * b00) + (a01 * b10);
+            document.getElementById('mC01').textContent = (a00 * b01) + (a01 * b11);
+            document.getElementById('mC10').textContent = (a10 * b00) + (a11 * b10);
+            document.getElementById('mC11').textContent = (a10 * b01) + (a11 * b11);
+        }
+
+        function explainMatrixCell(r, c) {
+            const A = [
+                [Number(document.getElementById('mA00').value) || 0, Number(document.getElementById('mA01').value) || 0],
+                [Number(document.getElementById('mA10').value) || 0, Number(document.getElementById('mA11').value) || 0]
+            ];
+            const B = [
+                [Number(document.getElementById('mB00').value) || 0, Number(document.getElementById('mB01').value) || 0],
+                [Number(document.getElementById('mB10').value) || 0, Number(document.getElementById('mB11').value) || 0]
+            ];
+
+            const p1 = A[r][0] * B[0][c];
+            const p2 = A[r][1] * B[1][c];
+            const total = p1 + p2;
+
+            document.getElementById('matrix-lab-explanation').innerHTML = `
+                <div class="font-bold text-indigo-700 mb-1">Rincian Sel Baris ke-${r+1}, Kolom ke-${c+1}:</div>
+                <div>Mengalikan <strong>Baris ${r+1} Matriks A</strong> $[${A[r][0]}, \\; ${A[r][1]}]$ dengan <strong>Kolom ${c+1} Matriks B</strong> $[${B[0][c]}, \\; ${B[1][c]}]$:</div>
+                <div class="mt-1 font-mono bg-slate-100 p-2 rounded-lg text-slate-900">
+                    (${A[r][0]} × ${B[0][c]}) + (${A[r][1]} × ${B[1][c]}) = ${p1} + (${p2}) = <strong>${total}</strong>
+                </div>
+            `;
+            renderMath();
+        }
+
+        // =========================================================
+        // LAB 2: CANVAS KOORDINAT TRANSFORMASI GEOMETRI
+        // =========================================================
+        function toggleGeoInputs() {
+            const type = document.getElementById('geo-type').value;
+            const transBox = document.getElementById('geo-trans-inputs');
+            if (type === 'trans') {
+                transBox.classList.remove('hidden');
+            } else {
+                transBox.classList.add('hidden');
+            }
+        }
+
+        function drawGeoCanvas() {
+            const canvas = document.getElementById('geo-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            
+            // Resolusi tajam
+            const width = 340;
+            const height = 260;
+            canvas.width = width;
+            canvas.height = height;
+
+            const cx = width / 2;
+            const cy = height / 2;
+            const scale = 15; // 15px per satuan
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Gambar Grid Kartesius
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let x = cx % scale; x < width; x += scale) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+            }
+            for (let y = cy % scale; y < height; y += scale) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+            }
+
+            // Sumbu X dan Y utama
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(width, cy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, height); ctx.stroke();
+
+            // Ambil koordinat titik awal
+            const x = Number(document.getElementById('geo-x').value) || 0;
+            const y = Number(document.getElementById('geo-y').value) || 0;
+            const type = document.getElementById('geo-type').value;
+
+            let nx = x, ny = y;
+            if (type === 'trans') {
+                const tx = Number(document.getElementById('geo-tx').value) || 0;
+                const ty = Number(document.getElementById('geo-ty').value) || 0;
+                nx = x + tx;
+                ny = y + ty;
+            } else if (type === 'ref-x') {
+                nx = x; ny = -y;
+            } else if (type === 'ref-y') {
+                nx = -x; ny = y;
+            } else if (type === 'ref-0') {
+                nx = -x; ny = -y;
+            } else if (type === 'ref-yx') {
+                nx = y; ny = x;
+                // Gambar garis cermin y = x
+                ctx.strokeStyle = '#f59e0b';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath(); ctx.moveTo(cx - 10*scale, cy + 10*scale); ctx.lineTo(cx + 10*scale, cy - 10*scale); ctx.stroke();
+                ctx.setLineDash([]);
+            } else if (type === 'ref-y-x') {
+                nx = -y; ny = -x;
+                // Gambar garis cermin y = -x
+                ctx.strokeStyle = '#f59e0b';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath(); ctx.moveTo(cx - 10*scale, cy - 10*scale); ctx.lineTo(cx + 10*scale, cy + 10*scale); ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Konversi ke koordinat pixel canvas
+            const px1 = cx + x * scale;
+            const py1 = cy - y * scale;
+            const px2 = cx + nx * scale;
+            const py2 = cy - ny * scale;
+
+            // Garis penghubung putus-putus
+            ctx.strokeStyle = '#94a3b8';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath(); ctx.moveTo(px1, py1); ctx.lineTo(px2, py2); ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Titik Awal A (Biru Indigo)
+            ctx.fillStyle = '#4f46e5';
+            ctx.beginPath(); ctx.arc(px1, py1, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.font = 'bold 11px Inter';
+            ctx.fillText(`A(${x},${y})`, px1 + 7, py1 - 6);
+
+            // Titik Bayangan A' (Hijau Emerald)
+            ctx.fillStyle = '#059669';
+            ctx.beginPath(); ctx.arc(px2, py2, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillText(`A'(${nx},${ny})`, px2 + 7, py2 + 12);
+
+            document.getElementById('geo-result-text').textContent = `Titik Awal A(${x}, ${y}) ➔ Bayangan A'(${nx}, ${ny})`;
+        }
+
+        // =========================================================
+        // FLASHCARDS FUNCTIONS
+        // =========================================================
+        function renderFlashcard() {
+            const card = flashcardsData[currentFlashcard];
+            document.getElementById('flashcard-el').classList.remove('flipped');
+            document.getElementById('fc-category').textContent = card.cat;
+            document.getElementById('fc-front').innerHTML = card.front;
+            document.getElementById('fc-back').innerHTML = card.back;
+            document.getElementById('fc-counter').textContent = `Kartu ${currentFlashcard + 1} / ${flashcardsData.length}`;
+            renderMath();
+        }
+
+        function flipCard() {
+            document.getElementById('flashcard-el').classList.toggle('flipped');
+        }
+
+        function prevFlashcard() {
+            currentFlashcard = (currentFlashcard - 1 + flashcardsData.length) % flashcardsData.length;
+            renderFlashcard();
+        }
+
+        function nextFlashcard() {
+            currentFlashcard = (currentFlashcard + 1) % flashcardsData.length;
+            renderFlashcard();
+        }
+
+        // Inisialisasi Aplikasi saat Halaman Dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            renderRoadmap();
+            renderStageContent();
+            renderFlashcard();
+        });
+    </script>
+</body>
+</html>
